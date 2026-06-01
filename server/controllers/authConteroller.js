@@ -13,14 +13,15 @@ const registerUser = async (req, res) => {
     }
 
     // Hash the password
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(10)
     const hashedPassword = await bcrypt.hash(password, salt)
 
     // Create new user
     const user = new User({ name, email, password: hashedPassword })
     await user.save()
 
-    // Generate JWT token (optional, can be used for authentication)
+    const otp = Math.floor(100000 + Math.random() * 900000).toString()
+    console.log(`Generated OTP for ${email}: ${otp}`)
 
     res.status(201).json({ message: 'User registered successfully' })
   } catch (error) {
