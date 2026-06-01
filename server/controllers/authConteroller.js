@@ -1,4 +1,6 @@
 const User = require('../models/User')
+const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
 
 const registerUser = async (req, res) => {
   try {
@@ -10,8 +12,12 @@ const registerUser = async (req, res) => {
       return res.status(400).json({ message: 'User already exists' })
     }
 
+    // Hash the password
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt)
+
     // Create new user
-    const user = new User({ name, email, password })
+    const user = new User({ name, email, password: hashedPassword })
     await user.save()
 
     res.status(201).json({ message: 'User registered successfully' })
@@ -30,8 +36,11 @@ const loginUser = async (req, res) => {
       return res.status(400).json({ message: 'Invalid credentials' })
     }
 
+    // check the hashed password
+    const hashedPassword = user.password
+
     // Check if password is correct
-    const isMatch = await user.comparePassword(password)
+    const isMatch = await bcrypt.compare(password, hashedPassword)
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid credentials' })
     }
