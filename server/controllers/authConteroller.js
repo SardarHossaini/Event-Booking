@@ -20,6 +20,8 @@ const registerUser = async (req, res) => {
     const user = new User({ name, email, password: hashedPassword })
     await user.save()
 
+    // Generate JWT token (optional, can be used for authentication)
+
     res.status(201).json({ message: 'User registered successfully' })
   } catch (error) {
     res.status(500).json({ message: 'Error registering user' })
