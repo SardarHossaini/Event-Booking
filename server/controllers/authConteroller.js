@@ -1,6 +1,8 @@
 const User = require('../models/User')
+const OTP = require('../models/OTP')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
+const { sendOTPEmail } = require('../utils/email')
 
 const registerUser = async (req, res) => {
   try {
@@ -17,11 +19,19 @@ const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt)
 
     // Create new user
-    const user = new User({ name, email, password: hashedPassword })
+    const user = new User({
+      name,
+      email,
+      password: hashedPassword,
+      role: 'user',
+      isVerified: false,
+    })
     await user.save()
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString()
     console.log(`Generated OTP for ${email}: ${otp}`)
+    await OTP.create({ email, otp, action: 'account_verification' })
+    await sendOTPEmail(email, otp, 'account_verification')
 
     res.status(201).json({ message: 'User registered successfully' })
   } catch (error) {
