@@ -19,7 +19,7 @@ const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, salt)
 
     // Create new user
-    const user = new User({
+    const user = new User.create({
       name,
       email,
       password: hashedPassword,
@@ -31,7 +31,7 @@ const registerUser = async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString()
     console.log(`Generated OTP for ${email}: ${otp}`)
     await OTP.create({ email, otp, action: 'account_verification' })
-    await sendOTPEmail(email, otp, 'account_verification')
+    // await sendOTPEmail(email, otp, 'account_verification')
 
     res.status(201).json({ message: 'User registered successfully' })
   } catch (error) {
@@ -58,6 +58,15 @@ const loginUser = async (req, res) => {
       return res.status(400).json({ message: 'Invalid credentials' })
     }
 
+    if (!user.isVerified && user.role === 'user') {
+      const otp = Math.floor(100000 + Math.random() * 900000).toString()
+      await OTP.deleteMany({ email, action: 'account_verification' }) // Remove any existing OTPs for this email
+      await OTP.create({ email, otp, action: 'account_verification' })
+      // await sendOTPEmail(email, otp, 'account_verification')
+      return res
+        .status(400)
+        .json({ message: 'Account not verified. OTP sent to email.' })
+    }
     res.status(200).json({ message: 'User logged in successfully' })
   } catch (error) {
     res.status(500).json({ message: 'Error logging in user' })
