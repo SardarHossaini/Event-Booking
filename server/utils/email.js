@@ -34,8 +34,8 @@ const sendOTPEmail = async (userEmail, otp, type) => {
   try {
     const title =
       type === 'account_verification'
-        ? 'Verify your Eventora Account'
-        : 'Eventora Booking Verification'
+        ? 'Verify your Event Booking Account'
+        : 'Event Booking Verification'
     const msg =
       type === 'account_verification'
         ? 'Please use the following OTP to verify your new Eventora account.'
