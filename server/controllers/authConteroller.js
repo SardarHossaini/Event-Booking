@@ -4,6 +4,10 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const { sendOTPEmail } = require('../utils/email')
 
+const generateToken = (id, role) => {
+  return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '7d' })
+}
+
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body
@@ -67,7 +71,7 @@ const loginUser = async (req, res) => {
         .status(400)
         .json({ message: 'Account not verified. OTP sent to email.' })
     }
-    res.status(200).json({ message: 'User logged in successfully' })
+    res.status(200).json({ message: 'User logged in successfully', _id:user.id, name:user.name, email:user.email, role:user.role, token: generateToken(user._id, user.role) })
   } catch (error) {
     res.status(500).json({ message: 'Error logging in user' })
   }
