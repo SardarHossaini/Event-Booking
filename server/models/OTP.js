@@ -20,3 +20,5 @@ const otpSchema = new mongoose.Schema({
     expires: 180, // OTP expires after 3 minutes
   },
 })
+
+module.exports = mongoose.model('OTP', otpSchema)
