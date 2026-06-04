@@ -38,8 +38,10 @@ exports.createEvent = async (req, res) => {
       location,
       category,
       totalSeats,
+      availableSeats,
       ticketPrice,
       imageUrl,
+      createdBy,
     } = req.body
     const event = await Event.create({
       title,
@@ -48,8 +50,10 @@ exports.createEvent = async (req, res) => {
       location,
       category,
       totalSeats,
-      ticketPrice,
-      imageUrl,
+      availableSeats: availableSeats || totalSeats,
+      ticketPrice: ticketPrice,
+      imageUrl: imageUrl || '',
+      createdBy: req.user._id,
     })
     res.status(201).json(event)
   } catch (error) {
@@ -59,30 +63,9 @@ exports.createEvent = async (req, res) => {
 
 exports.updateEvent = async (req, res) => {
   try {
-    const {
-      title,
-      description,
-      date,
-      location,
-      category,
-      totalSeats,
-      ticketPrice,
-      imageUrl,
-    } = req.body
-    const event = await Event.findByIdAndUpdate(
-      req.params.id,
-      {
-        title,
-        description,
-        date,
-        location,
-        category,
-        totalSeats,
-        ticketPrice,
-        imageUrl,
-      },
-      { new: true }
-    )
+    const event = await Event.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    })
     if (!event) {
       res.status(404).json({ error: 'Event not found' })
     }
