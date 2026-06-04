@@ -9,15 +9,13 @@ const {
   updateBookingStatus,
   cancelBooking,
   sendBookingOTP,
-  confirmPayment,
+  confirmBooking,
 } = require('../controllers/bookingController')
 
 router.post('/', protect, bookEvent)
 router.post('/send-otp', protect, sendBookingOTP)
-router.get('/', protect, getAllBookings)
 router.get('/my', protect, getUserBookings)
-router.put('/:id', protect, updateBookingStatus)
-router.put('/:id/confirm', protect, admin, confirmPayment)
+router.put('/:id/confirm', protect, admin, confirmBooking)
 router.delete('/:id', protect, cancelBooking)
 
 module.exports = router

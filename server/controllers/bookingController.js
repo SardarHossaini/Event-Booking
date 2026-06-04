@@ -87,7 +87,7 @@ exports.confirmBooking = async (req, res) => {
     await booking.save()
     event.availableSeats -= 1
     await event.save()
-  await sendBookingEmail(req.user.email, event.title, booking._id)
+    await sendBookingEmail(req.user.email, event.title, booking._id)
     res.json({ message: 'Booking confirmed', booking })
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message })
@@ -100,6 +100,30 @@ exports.getUserBookings = async (req, res) => {
       'eventId'
     )
     res.json({ bookings })
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error: error.message })
+  }
+}
+
+exports.cancelBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id)
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' })
+    }
+    if (booking.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Unauthorized' })
+    }
+    booking.status = 'cancelled'
+    await booking.save()
+    
+    if (booking.status === 'confirmed') {
+      const event = await Event.findById(booking.eventId)
+      event.availableSeats += 1
+      await event.save()
+    }
+    await booking.remove()
+    res.json({ message: 'Booking cancelled' })
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message })
   }
