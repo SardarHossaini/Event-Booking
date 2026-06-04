@@ -64,3 +64,43 @@ exports.bookEvent = async (req, res) => {
     res.status(500).json({ message: 'Server Error', error: error.message })
   }
 }
+
+exports.confirmBooking = async (req, res) => {
+  try {
+    const paymentResult = req.body.paymentStatus
+    if (!['paid', 'failed'].includes(paymentResult)) {
+      return res.status(400).json({ message: 'Invalid payment status' })
+    }
+    const booking = await Booking.findById(req.params.id).populate('eventId')
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' })
+    }
+    if (booking.status !== 'pending') {
+      return res.status(400).json({ message: 'Booking cannot be confirmed' })
+    }
+    const event = await Event.findById(booking.eventId)
+    if (event.totalSeats <= 0) {
+      return res.status(400).json({ message: 'No seats available' })
+    }
+    booking.status = 'confirmed'
+    booking.paymentStatus = 'paid'
+    await booking.save()
+    event.availableSeats -= 1
+    await event.save()
+  await sendBookingEmail(req.user.email, event.title, booking._id)
+    res.json({ message: 'Booking confirmed', booking })
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error: error.message })
+  }
+}
+
+exports.getUserBookings = async (req, res) => {
+  try {
+    const bookings = await Booking.find({ userId: req.user._id }).populate(
+      'eventId'
+    )
+    res.json({ bookings })
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error: error.message })
+  }
+}
