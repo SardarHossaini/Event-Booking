@@ -23,13 +23,32 @@ export const AuthProvider = ({ Children }) => {
         localStorage.setItem("token", data.token)
         return data
     } catch (error) {
-       console.error("Login failed", error)
-       throw error 
+       throw error.response?.data?.message || 'Login failed';
     } 
   };
+  const register = async (name, email, password) => {
+        try {
+            const { data } = await api.post('/auth/register', { name, email, password });
+            return data;
+        } catch (error) {
+            throw error.response?.data?.message || 'Registration failed';
+        }
+    };
+  const verifyOTP= async (email, otp)=>{
+    try {
+        const data= await api.post('/auth/verify-otp',{email, otp})
+        setUser(data);
+        localStorage.setItem("user", JSON.stringify(data))
+        localStorage.setItem("token", data.token)
+        return data
+    } catch (error) {
+        throw error.response?.data?.message || 'OTP verification failed';
+    }
+  }
   const logout = () => {
     setUser(null);
     localStorage.removeItem("user");
+    localStorage.removeItem('token')
   };
   return <AuthContext.Provider value={user, loading, login, logout}>{Children}</AuthContext.Provider>;
 };

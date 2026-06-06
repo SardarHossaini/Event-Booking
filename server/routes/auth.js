@@ -1,16 +1,16 @@
-const express = require('express')
-const router = express.Router()
+const express = require("express");
+const router = express.Router();
 const {
   registerUser,
   loginUser,
   verifyOTP,
-} = require('../controllers/authConteroller')
+} = require("../controllers/authConteroller");
 
 // Placeholder for user registration
-router.post('/register', registerUser)
+router.post("/register", registerUser);
 // Placeholder for user login
-router.post('/login', loginUser)
+router.post("/login", loginUser);
 // Placeholder for OTP verification
-router.post('/verify-otp', verifyOTP)
+router.post("/verify-otp", verifyOTP);
 
-module.exports = router
+module.exports = router;
