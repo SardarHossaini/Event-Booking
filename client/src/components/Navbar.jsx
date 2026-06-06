@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import { FaTicketAlt } from "lucide-react";
+import { Ticket } from "lucide-react";
 
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
@@ -20,7 +20,8 @@ const Navbar = () => {
             to="/"
             className="text-white text-2xl font-bold flex items-center gap-2"
           >
-            <FaTicketAlt /> Event-Booking
+            <Ticket />
+            Event-Booking
           </Link>
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link
